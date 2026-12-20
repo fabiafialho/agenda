@@ -29,11 +29,50 @@ dialog{border:0;border-radius:16px;padding:24px;width:min(450px,calc(100vw - 24p
   @media(max-width:650px){.calendar-wrap{height:70vh;max-height:none}.calendar{min-width:1100px}.pill{width:128px}.range{min-width:0;width:100%;margin:5px 0 0}.nav{width:100%}}
 }
 @media print{.slot-items{display:flex;flex-direction:column;gap:4px;overflow:visible}}
+
+/* Em telas pequenas, a agenda é vertical: uma única área de rolagem (a página). */
+.mobile-days{display:none}
+@media screen and (max-width:1050px){
+  html,body{width:100%;max-width:100%;overflow-x:clip;scrollbar-gutter:auto}
+  main{width:100%;min-width:0;padding:18px 12px 25px}
+  .top,.summary,.toolbar,.nav,.footer{min-width:0;max-width:100%}
+  .summary{width:100%;gap:6px}
+  .summary .pill{flex:1 1 110px;min-width:0;width:auto}
+  #new{flex:1 1 100%;width:100%}
+  .toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:16px;margin-bottom:10px}
+  .nav{width:100%;justify-content:flex-start;gap:6px}
+  .nav .range{width:auto;min-width:0;flex:1 1 120px;white-space:normal;margin:0 0 0 3px;font-size:13px;line-height:1.3}
+  #exportWeek{width:100%;white-space:normal}
+  .desktop-hint{display:none}
+  .mobile-days{position:sticky;top:0;z-index:9;display:block;background:var(--bg);padding:8px 0 9px}
+  .day-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%}
+  .day-tab{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 0;color:var(--ink)}
+  .day-tab small{font-size:10px;color:var(--muted);font-weight:600}
+  .day-tab strong{font-size:15px;font-variant-numeric:tabular-nums}
+  .day-tab[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:white}
+  .day-tab[aria-pressed="true"] small{color:#e4edff}
+  .mobile-date{margin-top:8px;color:var(--ink);font-weight:650;font-size:13px;text-align:center;text-transform:capitalize}
+  .calendar-wrap{height:auto;max-height:none;min-height:0;width:100%;overflow:visible;scrollbar-gutter:auto;overflow-anchor:auto}
+  .calendar{width:100%;min-width:0;grid-template-columns:56px minmax(0,1fr);grid-template-rows:none;grid-auto-rows:minmax(60px,auto);overflow:visible}
+  .calendar .day,.calendar .corner,.calendar .slot:not(.active-day){display:none}
+  .calendar .time{position:static;height:auto;min-height:60px;max-height:none;display:flex;align-items:center;justify-content:center;padding:7px 4px}
+  .calendar .slot.active-day{display:flex;flex-direction:row;align-items:stretch;height:auto;min-height:60px;max-height:none;min-width:0;overflow:visible;gap:5px;padding:5px;border-right:0}
+  .slot-items{flex:1 1 0;min-width:0;overflow:visible;scrollbar-gutter:auto;justify-content:center}
+  .task{min-height:40px;align-items:center;cursor:default}
+  .task-title{font-size:13px;display:block;overflow-wrap:anywhere;overflow:visible;white-space:normal}
+  .task input{width:20px;height:20px;margin:0}
+  .edit{flex:0 0 30px;height:30px}
+  .add{flex:0 0 34px;align-self:center;width:34px;height:34px;font-size:20px;line-height:26px;background:#eef3f9;border-radius:7px}
+  .footer{overflow-wrap:anywhere}
+  dialog{max-height:calc(100dvh - 24px);overflow:auto}
+  input[type=text],input[type=date],select{font-size:16px}
+}
 </style></head>
 <body>
 <main>
 <header class="top"><div><div class="eyebrow">Planejamento pessoal</div><h1>Minha agenda</h1><p>Organize a semana, um horário de cada vez.</p></div><div class="summary"><div class="pill"><strong id="total">0</strong><span>atividades</span></div><div class="pill"><strong id="completed">0/0</strong><span>concluídas</span></div><button class="btn primary" id="new">＋ Nova atividade</button></div></header>
-<div class="toolbar"><div class="nav"><button class="btn icon" id="prev" title="Semana anterior" aria-label="Semana anterior">‹</button><button class="btn" id="todayBtn">Hoje</button><button class="btn icon" id="next" title="Próxima semana" aria-label="Próxima semana">›</button><span class="range" id="range"></span></div><button class="btn calendar-btn" id="exportWeek">Adicionar semana ao calendário</button><div class="hint">Arraste uma atividade para copiá-la em outro horário ou dia.</div></div>
+<div class="toolbar"><div class="nav"><button class="btn icon" id="prev" title="Semana anterior" aria-label="Semana anterior">‹</button><button class="btn" id="todayBtn">Hoje</button><button class="btn icon" id="next" title="Próxima semana" aria-label="Próxima semana">›</button><span class="range" id="range"></span></div><button class="btn calendar-btn" id="exportWeek">Adicionar semana ao calendário</button><div class="hint desktop-hint">Arraste uma atividade para copiá-la em outro horário ou dia.</div></div>
+<div class="mobile-days"><div class="day-tabs" id="dayTabs" role="group" aria-label="Escolher dia da semana"></div><div class="mobile-date" id="mobileDate"></div></div>
 <div class="calendar-wrap" id="scroll"><div class="calendar" id="calendar"></div></div>
 <footer class="footer"><div class="legend"><span><i class="dot" style="background:#7799d1"></i>Trabalho</span><span><i class="dot" style="background:#aa83d4"></i>Pessoal</span><span><i class="dot" style="background:#daa047"></i>Treino</span><span><i class="dot" style="background:#99a1ac"></i>Outros</span><span><i class="dot" style="background:#6eb28c"></i>Concluída</span></div><div><span id="status" class="status">Salvamento automático neste navegador</span> · <button class="linkbtn" id="export">Exportar backup</button><button class="linkbtn" id="importBtn">Importar</button><input type="file" id="importFile" accept=".json,application/json" hidden></div></footer>
 </main>
@@ -42,6 +81,8 @@ dialog{border:0;border-radius:16px;padding:24px;width:min(450px,calc(100vw - 24p
 <script>
 'use strict';
 const $=id=>document.getElementById(id), key='agenda-semanal-fabia-v1', pad=n=>String(n).padStart(2,'0'), dateKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()), fromKey=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)}, plus=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x}, monday=d=>plus(d,-((d.getDay()+6)%7)), makeId=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2), dayNames=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'], categories=['trabalho','pessoal','treino','outro'];
+const mobileQuery=matchMedia('(max-width:1050px)');
+let selectedDay=(new Date().getDay()+6)%7;
 let tasks=[],week=monday(new Date()),editing=null,dragging=null,toastTimer;
 function valid(t){return t&&typeof t.id==='string'&&typeof t.title==='string'&&t.title.trim().length>0&&t.title.length<=180&&typeof t.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)&&dateKey(fromKey(t.date))===t.date&&Number.isInteger(t.hour)&&t.hour>=0&&t.hour<24&&categories.includes(t.category)&&typeof t.done==='boolean'}
 try{const raw=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(raw))tasks=raw.filter(valid)}catch(e){$('status').textContent='Armazenamento indisponível; use o backup.'}
@@ -51,18 +92,30 @@ function el(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=
 function dates(){return Array.from({length:7},(_,i)=>plus(week,i))}
 function formatDate(d){return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).replace('.','')}
 function counts(){const keys=new Set(dates().map(dateKey)), visible=tasks.filter(t=>keys.has(t.date));$('total').textContent=visible.length;$('completed').textContent=visible.filter(t=>t.done).length+'/'+visible.length}
+function selectDay(i){
+ selectedDay=i;
+ const selected=dates()[selectedDay],key=dateKey(selected);
+ document.querySelectorAll('.slot').forEach(slot=>slot.classList.toggle('active-day',slot.dataset.date===key));
+ Array.from($('dayTabs').children).forEach((button,j)=>button.setAttribute('aria-pressed',String(j===i)));
+ $('mobileDate').textContent=selected.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+}
+function renderDayTabs(){
+ const tabs=$('dayTabs');tabs.replaceChildren();
+ dates().forEach((d,i)=>{const button=el('button','day-tab');button.type='button';button.append(el('small','',dayNames[i].slice(0,3)),el('strong','',pad(d.getDate())));button.setAttribute('aria-label',dayNames[i]+', '+formatDate(d));button.onclick=()=>selectDay(i);tabs.append(button)});
+ selectDay(selectedDay);
+}
 function render(){const days=dates(),now=dateKey(new Date()),cal=$('calendar'),scroller=$('scroll'),savedTop=scroller.scrollTop,savedLeft=scroller.scrollLeft,cellScroll=new Map(Array.from(cal.querySelectorAll('.slot-items')).map(list=>[list.parentElement.dataset.date+'|'+list.parentElement.dataset.hour,list.scrollTop]));cal.replaceChildren();$('range').textContent=formatDate(days[0])+' – '+formatDate(days[6])+' de '+days[6].getFullYear();cal.append(el('div','corner','Horário'));days.forEach((d,i)=>{const h=el('div','day'+(dateKey(d)===now?' today':''));h.append(el('div','weekday',dayNames[i]),el('div','date',pad(d.getDate())),el('div','month',d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')));cal.append(h)});
 for(let hour=0;hour<24;hour++){cal.append(el('div','time',pad(hour)+':00'));days.forEach((d,i)=>{const date=dateKey(d),slot=el('div','slot'+(i>4?' weekend':'')+(date===now?' today':''));slot.dataset.date=date;slot.dataset.hour=hour;const items=el('div','slot-items');slot.append(items);
 tasks.filter(t=>t.date===date&&t.hour===hour).forEach(t=>{const card=el('div','task'+(t.done?' done':''));card.draggable=true;card.dataset.category=t.category;const check=el('input');check.type='checkbox';check.checked=t.done;check.setAttribute('aria-label','Marcar '+t.title+' como concluída');check.addEventListener('change',()=>{t.done=check.checked;card.classList.toggle('done',t.done);save();counts()});const title=el('div','task-title',t.title);title.title=t.title;title.addEventListener('dblclick',()=>open(t));const edit=el('button','edit','⋯');edit.title='Editar, copiar ou excluir';edit.setAttribute('aria-label','Editar '+t.title);edit.onclick=()=>open(t);card.append(check,title,edit);card.ondragstart=e=>{dragging=t.id;e.dataTransfer.setData('text/plain',t.id);e.dataTransfer.effectAllowed='copy'};card.ondragend=()=>{dragging=null;document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))};items.append(card)});
 const add=el('button','add','+');add.title='Adicionar atividade';add.setAttribute('aria-label','Adicionar atividade em '+date+' às '+pad(hour)+':00');add.onclick=()=>open(null,date,hour);slot.append(add);slot.onclick=e=>{if(e.target===slot||e.target===items)open(null,date,hour)};
-slot.ondragover=e=>{if(!dragging)return;e.preventDefault();e.dataTransfer.dropEffect='copy';slot.classList.add('over')};slot.ondragleave=e=>{if(!slot.contains(e.relatedTarget))slot.classList.remove('over')};slot.ondrop=e=>{e.preventDefault();slot.classList.remove('over');const t=tasks.find(x=>x.id===dragging);if(!t)return;if(t.date===date&&t.hour===hour)return;if(tasks.some(x=>x.date===date&&x.hour===hour&&x.title===t.title&&x.category===t.category)){toast('Essa atividade já está neste horário.');return}tasks.push({...t,id:makeId(),date,hour,done:false});dragging=null;save();render();toast('Atividade copiada!')};cal.append(slot);items.scrollTop=cellScroll.get(date+'|'+hour)||0})}scroller.scrollTop=savedTop;scroller.scrollLeft=savedLeft;counts()}
+slot.ondragover=e=>{if(!dragging)return;e.preventDefault();e.dataTransfer.dropEffect='copy';slot.classList.add('over')};slot.ondragleave=e=>{if(!slot.contains(e.relatedTarget))slot.classList.remove('over')};slot.ondrop=e=>{e.preventDefault();slot.classList.remove('over');const t=tasks.find(x=>x.id===dragging);if(!t)return;if(t.date===date&&t.hour===hour)return;if(tasks.some(x=>x.date===date&&x.hour===hour&&x.title===t.title&&x.category===t.category)){toast('Essa atividade já está neste horário.');return}tasks.push({...t,id:makeId(),date,hour,done:false});dragging=null;save();render();toast('Atividade copiada!')};cal.append(slot);items.scrollTop=cellScroll.get(date+'|'+hour)||0})}renderDayTabs();scroller.scrollTop=savedTop;scroller.scrollLeft=savedLeft;counts()}
 for(let h=0;h<24;h++){const op=el('option','',pad(h)+':00');op.value=h;$('hour').append(op)}
 function repeatOptions(){const base=monday(fromKey($('date').value));$('repeat').replaceChildren();dayNames.forEach((n,i)=>{const d=dateKey(plus(base,i)),l=el('label'),c=el('input');c.type='checkbox';c.value=d;c.disabled=d===$('date').value;l.append(c,document.createTextNode(n.slice(0,3)));$('repeat').append(l)})}
 function open(t=null,date=dateKey(new Date()),hour=new Date().getHours()){editing=t?.id||null;$('modalTitle').textContent=t?'Editar atividade':'Nova atividade';$('name').value=t?.title||'';$('date').value=t?.date||date;$('hour').value=t?.hour??hour;$('category').value=t?.category||'trabalho';$('remove').hidden=!t;$('taskCalendar').hidden=!t;$('taskCalendarHint').hidden=!t;$('error').hidden=true;repeatOptions();$('modal').showModal();$('name').focus()}
 $('date').onchange=()=>{if($('date').value)repeatOptions()};
-$('form').onsubmit=e=>{e.preventDefault();const title=$('name').value.trim();if(!title){$('error').textContent='Digite um nome para a atividade.';$('error').hidden=false;return}const data={title,date:$('date').value,hour:Number($('hour').value),category:$('category').value};const t=tasks.find(x=>x.id===editing);if(t)Object.assign(t,data);else tasks.push({...data,id:makeId(),done:false});document.querySelectorAll('#repeat input:checked').forEach(c=>{if(!tasks.some(x=>x.title===title&&x.date===c.value&&x.hour===data.hour&&x.category===data.category))tasks.push({...data,date:c.value,id:makeId(),done:false})});week=monday(fromKey(data.date));save();$('modal').close();render();toast('Atividade salva!')};
+$('form').onsubmit=e=>{e.preventDefault();const title=$('name').value.trim();if(!title){$('error').textContent='Digite um nome para a atividade.';$('error').hidden=false;return}const data={title,date:$('date').value,hour:Number($('hour').value),category:$('category').value};const t=tasks.find(x=>x.id===editing);if(t)Object.assign(t,data);else tasks.push({...data,id:makeId(),done:false});document.querySelectorAll('#repeat input:checked').forEach(c=>{if(!tasks.some(x=>x.title===title&&x.date===c.value&&x.hour===data.hour&&x.category===data.category))tasks.push({...data,date:c.value,id:makeId(),done:false})});week=monday(fromKey(data.date));selectedDay=(fromKey(data.date).getDay()+6)%7;save();$('modal').close();render();toast('Atividade salva!')};
 $('remove').onclick=()=>{if(!editing)return;tasks=tasks.filter(t=>t.id!==editing);save();$('modal').close();render();toast('Atividade excluída.')};$('cancel').onclick=$('close').onclick=()=>$('modal').close();
-$('prev').onclick=()=>{week=plus(week,-7);render()};$('next').onclick=()=>{week=plus(week,7);render()};$('todayBtn').onclick=()=>{week=monday(new Date());render()};$('new').onclick=()=>{const now=new Date();open(null, dates().some(d=>dateKey(d)===dateKey(now))?dateKey(now):dateKey(week),now.getHours())};
+$('prev').onclick=()=>{week=plus(week,-7);render()};$('next').onclick=()=>{week=plus(week,7);render()};$('todayBtn').onclick=()=>{week=monday(new Date());selectedDay=(new Date().getDay()+6)%7;render()};$('new').onclick=()=>{const now=new Date();open(null,mobileQuery.matches?dateKey(dates()[selectedDay]):dates().some(d=>dateKey(d)===dateKey(now))?dateKey(now):dateKey(week),now.getHours())};
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,tasks},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='agenda-backup-'+dateKey(new Date())+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Backup preparado.')};
 $('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const raw=JSON.parse(await f.text());if(!Array.isArray(raw.tasks)||!raw.tasks.every(valid))throw Error('invalid');const existing=new Set(tasks.map(t=>t.id));const incoming=raw.tasks.filter(t=>{if(existing.has(t.id))return false;existing.add(t.id);return true});tasks.push(...incoming);save();render();toast(incoming.length+' atividade(s) importada(s).')}catch(err){toast('Arquivo de backup inválido.')}};
 
@@ -113,5 +166,5 @@ $('googleTask').onclick=()=>{
   window.open('https://calendar.google.com/calendar/render?'+q.toString(),'_blank','noopener,noreferrer');
   toast('No Google Agenda, configure uma notificação de 1 hora antes e salve.');
 };
-render();requestAnimationFrame(()=>{const first=$('calendar').querySelector('.slot[data-hour="6"]');if(first)$('scroll').scrollTop=Math.max(0,first.offsetTop-$('calendar').offsetTop-75)});
+render();requestAnimationFrame(()=>{if(mobileQuery.matches)return;const first=$('calendar').querySelector('.slot[data-hour="6"]');if(first)$('scroll').scrollTop=Math.max(0,first.offsetTop-$('calendar').offsetTop-75)});
 </script></body></html>
